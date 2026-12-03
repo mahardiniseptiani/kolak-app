@@ -36,7 +36,7 @@ class ItemCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AspectRatio(
-              aspectRatio: 1,
+              aspectRatio: 1.2,
               child: imageUrl == null
                   ? Container(
                       color: const Color(0xFFE6E8EF),

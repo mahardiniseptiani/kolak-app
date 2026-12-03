@@ -216,11 +216,11 @@ class _BerandaTabState extends State<BerandaTab> {
       onRefresh: _load,
       child: GridView.builder(
         padding: const EdgeInsets.all(12),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 190,
+          mainAxisExtent: 300,
           mainAxisSpacing: 12,
           crossAxisSpacing: 12,
-          childAspectRatio: 0.62,
         ),
         itemCount: _items.length,
                 itemBuilder: (_, i) => ItemCard(
