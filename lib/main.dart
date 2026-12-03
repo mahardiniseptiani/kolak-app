@@ -44,35 +44,39 @@ class _StartScreenState extends State<StartScreen> {
     _decide();
   }
 
-  Future<void> _decide() async {
+    Future<void> _decide() async {
     Widget next = const LoginScreen();
 
     try {
       final prefs = await SharedPreferences.getInstance();
       final seen = prefs.getBool(OnboardingScreen.seenKey) ?? false;
 
-      if (!seen) {
-        next = const OnboardingScreen();
-      } else {
-        final token = await AuthService().getToken();
-        if (token != null) {
-          final response = await http.get(
-            Uri.parse('${ApiConfig.baseUrl}/me'),
-            headers: {
-              'Accept': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-          ).timeout(const Duration(seconds: 10));
+      // Cek dulu: kalau sudah login dan token masih valid, langsung ke Beranda.
+      Widget? home;
+      final token = await AuthService().getToken();
+      if (token != null) {
+        final response = await http.get(
+          Uri.parse('${ApiConfig.baseUrl}/me'),
+          headers: {
+            'Accept': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+        ).timeout(const Duration(seconds: 10));
 
-          if (response.statusCode == 200) {
-            final json = jsonDecode(response.body) as Map<String, dynamic>;
-            final data = (json['data'] ?? json['user'] ?? json)
-                as Map<String, dynamic>;
-            next = HomeScreen(user: User.fromJson(data));
-          } else {
-            await AuthService().logout();
-          }
+        if (response.statusCode == 200) {
+          final json = jsonDecode(response.body) as Map<String, dynamic>;
+          final data = (json['data'] ?? json['user'] ?? json)
+              as Map<String, dynamic>;
+          home = HomeScreen(user: User.fromJson(data));
+        } else {
+          await AuthService().logout();
         }
+      }
+
+      if (home != null) {
+        next = home;
+      } else if (!seen) {
+        next = const OnboardingScreen();
       }
     } catch (_) {
       next = const LoginScreen();
