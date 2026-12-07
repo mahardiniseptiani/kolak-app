@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/item.dart';
+import '../services/favorite_service.dart';
 import '../services/item_service.dart';
 import '../widgets/item_card.dart';
 
@@ -15,13 +16,16 @@ class DetailScreen extends StatefulWidget {
 }
 
 class _DetailScreenState extends State<DetailScreen> {
-  final _service = ItemService();
+    final _service = ItemService();
+  final _favoriteService = FavoriteService();
   final _pageController = PageController();
 
   Item? _item;
   bool _loading = true;
   String? _error;
-  int _photoIndex = 0;
+    int _photoIndex = 0;
+  bool _isFavorite = false;
+  bool _favoriteBusy = false;
 
   @override
   void initState() {
@@ -41,13 +45,14 @@ class _DetailScreenState extends State<DetailScreen> {
       _error = null;
     });
 
-    try {
+        try {
       final item = await _service.fetchItem(widget.itemId);
       if (!mounted) return;
       setState(() {
         _item = item;
         _loading = false;
       });
+      _loadFavoriteStatus();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -56,7 +61,52 @@ class _DetailScreenState extends State<DetailScreen> {
       });
     }
   }
+    void _showMessage(String text) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
 
+  /// Cek apakah barang ini sudah ada di daftar favorit.
+  /// Kalau belum login atau gagal, hati tetap kosong (tanpa pesan).
+  Future<void> _loadFavoriteStatus() async {
+    try {
+      final ids = await _favoriteService.fetchFavoriteIds();
+      if (!mounted) return;
+      setState(() => _isFavorite = ids.contains(widget.itemId));
+    } catch (_) {
+      // Dibiarkan diam; pesan jelas muncul saat hati diketuk.
+    }
+  }
+
+  /// Ketuk hati: tambah atau hapus favorit.
+  Future<void> _toggleFavorite() async {
+    if (_favoriteBusy) return;
+    setState(() => _favoriteBusy = true);
+
+    try {
+      if (_isFavorite) {
+        await _favoriteService.remove(widget.itemId);
+        if (!mounted) return;
+        setState(() => _isFavorite = false);
+        _showMessage('Dihapus dari favorit');
+      } else {
+        await _favoriteService.add(widget.itemId);
+        if (!mounted) return;
+        setState(() => _isFavorite = true);
+        _showMessage('Ditambahkan ke favorit');
+      }
+    } on FavoriteAuthException catch (e) {
+      if (!mounted) return;
+      _showMessage(e.message);
+    } catch (e) {
+      if (!mounted) return;
+      _showMessage(
+          e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _favoriteBusy = false);
+    }
+  }
   Widget _buildGallery(Item item) {
     final images = item.images;
 
@@ -228,7 +278,19 @@ class _DetailScreenState extends State<DetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Barang')),
+      appBar: AppBar(
+        title: const Text('Detail Barang'),
+        actions: [
+          IconButton(
+            tooltip: _isFavorite ? 'Hapus dari favorit' : 'Tambah ke favorit',
+            onPressed: _favoriteBusy ? null : _toggleFavorite,
+            icon: Icon(
+              _isFavorite ? Icons.favorite : Icons.favorite_border,
+              color: _isFavorite ? Colors.red : null,
+            ),
+          ),
+        ],
+      ),
       body: _buildBody(),
     );
   }

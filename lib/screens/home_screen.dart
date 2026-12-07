@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/user.dart';
 import '../services/auth_service.dart';
 import 'beranda_tab.dart';
+import 'favorit_tab.dart';
 import 'login_screen.dart';
 import '../widgets/kolak_title.dart';
 
@@ -63,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final tabs = <Widget>[
       BerandaTab(user: widget.user),
-      _placeholder('Favorit segera hadir'),
+            const FavoritTab(),
       _placeholder('Form jual barang segera hadir'),
       _profilTab(),
     ];
