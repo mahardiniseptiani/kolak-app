@@ -4,6 +4,7 @@ import '../models/user.dart';
 import '../services/auth_service.dart';
 import 'beranda_tab.dart';
 import 'favorit_tab.dart';
+import 'jual_tab.dart';
 import 'login_screen.dart';
 import '../widgets/kolak_title.dart';
 
@@ -28,15 +29,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _placeholder(String text) {
-    return Center(
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 18),
-      ),
-    );
-  }
 
   Widget _profilTab() {
     return Center(
@@ -65,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final tabs = <Widget>[
       BerandaTab(user: widget.user),
             const FavoritTab(),
-      _placeholder('Form jual barang segera hadir'),
+            const JualTab(),
       _profilTab(),
     ];
 
