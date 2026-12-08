@@ -5,6 +5,7 @@ import '../services/auth_service.dart';
 import 'beranda_tab.dart';
 import 'favorit_tab.dart';
 import 'jual_tab.dart';
+import 'profil_tab.dart';
 import 'login_screen.dart';
 import '../widgets/kolak_title.dart';
 
@@ -18,7 +19,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _index = 0;
+    int _index = 0;
+  late User _user = widget.user;
 
   Future<void> _logout() async {
     await AuthService().logout();
@@ -29,36 +31,17 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-
-  Widget _profilTab() {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            widget.user.name,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 4),
-          Text(widget.user.email),
-          const SizedBox(height: 24),
-          OutlinedButton.icon(
-            onPressed: _logout,
-            icon: const Icon(Icons.logout),
-            label: const Text('Keluar'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final tabs = <Widget>[
-      BerandaTab(user: widget.user),
+          BerandaTab(user: _user),
             const FavoritTab(),
             const JualTab(),
-      _profilTab(),
+            ProfilTab(
+        user: _user,
+        onUserChanged: (u) => setState(() => _user = u),
+        onLogout: _logout,
+      ),
     ];
 
     return Scaffold(

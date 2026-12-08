@@ -14,8 +14,27 @@ class User {
     this.phone,
     this.campus,
     this.boardingArea,
-    this.photo,
+        this.photo,
   });
+
+  /// Salinan user dengan sebagian data diganti (dipakai setelah edit profil).
+  User copyWith({
+    String? name,
+    String? phone,
+    String? campus,
+    String? boardingArea,
+    String? photo,
+  }) {
+    return User(
+      id: id,
+      name: name ?? this.name,
+      email: email,
+      phone: phone ?? this.phone,
+      campus: campus ?? this.campus,
+      boardingArea: boardingArea ?? this.boardingArea,
+      photo: photo ?? this.photo,
+    );
+  }
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
