@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/item.dart';
 import '../services/favorite_service.dart';
@@ -105,6 +106,35 @@ class _DetailScreenState extends State<DetailScreen> {
           e.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _favoriteBusy = false);
+    }
+  }
+    /// Ubah nomor lokal (08xxx) menjadi format internasional (628xxx).
+  String _waNumber(String raw) {
+    var digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.startsWith('0')) {
+      digits = '62${digits.substring(1)}';
+    }
+    return digits;
+  }
+
+  /// Buka WhatsApp penjual dengan pesan otomatis.
+  Future<void> _contactSeller(Item item) async {
+    final phone = item.seller?.phone;
+    if (phone == null || phone.trim().isEmpty) {
+      _showMessage('Penjual belum mengisi nomor HP.');
+      return;
+    }
+
+    final text = 'Halo, saya tertarik dengan "${item.title}" '
+        '(${formatRupiah(item.price)}) di KOLAK. Apakah masih tersedia?';
+    final uri = Uri.https('wa.me', '/${_waNumber(phone)}', {'text': text});
+
+    try {
+      final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!ok && mounted) _showMessage('WhatsApp tidak bisa dibuka.');
+    } catch (_) {
+      if (!mounted) return;
+      _showMessage('WhatsApp tidak bisa dibuka.');
     }
   }
   Widget _buildGallery(Item item) {
@@ -242,6 +272,15 @@ class _DetailScreenState extends State<DetailScreen> {
                   _infoRow(Icons.home_outlined, 'Kos area ${seller.boardingArea}'),
                 if (seller.phone != null && seller.phone!.isNotEmpty)
                   _infoRow(Icons.phone_outlined, seller.phone!),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => _contactSeller(item),
+                    icon: const Icon(Icons.chat_outlined),
+                    label: const Text('Hubungi penjual'),
+                  ),
+                ),
               ],
             ],
           ),
