@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import '../config/api_config.dart';
 import '../models/user.dart';
 import '../services/profile_service.dart';
+import 'orders_screen.dart';
 
 /// Tab Profil: foto, data diri yang bisa diedit, dan tombol Keluar.
 class ProfilTab extends StatefulWidget {
@@ -200,6 +201,15 @@ class _ProfilTabState extends State<ProfilTab> {
                   ),
                 )
               : const Text('Simpan profil'),
+        ),
+        const SizedBox(height: 12),
+                OutlinedButton.icon(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const OrdersScreen()),
+          ),
+          icon: const Icon(Icons.receipt_long_outlined),
+          label: const Text('Pesanan saya'),
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(

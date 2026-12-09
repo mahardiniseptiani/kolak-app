@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/item.dart';
 import '../services/favorite_service.dart';
 import '../services/item_service.dart';
+import '../services/order_service.dart';
 import '../widgets/item_card.dart';
 
 /// Halaman detail satu barang.
@@ -18,7 +19,9 @@ class DetailScreen extends StatefulWidget {
 
 class _DetailScreenState extends State<DetailScreen> {
     final _service = ItemService();
-  final _favoriteService = FavoriteService();
+    final _favoriteService = FavoriteService();
+  final _orderService = OrderService();
+  bool _orderBusy = false;
   final _pageController = PageController();
 
   Item? _item;
@@ -136,6 +139,41 @@ class _DetailScreenState extends State<DetailScreen> {
       if (!mounted) return;
       _showMessage('WhatsApp tidak bisa dibuka.');
     }
+  }
+    /// Pembeli mengajukan pesanan (COD, bayar saat bertemu).
+  Future<void> _requestOrder(Item item) async {
+    if (_orderBusy) return;
+
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Ajukan beli?'),
+        content: Text(
+          'Ajukan pembelian "${item.title}" seharga '
+          '${formatRupiah(item.price)}? Pembayaran dilakukan langsung '
+          '(COD) saat bertemu penjual.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Ajukan'),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+
+    setState(() => _orderBusy = true);
+    final result = await _orderService.createOrder(item.id);
+    if (!mounted) return;
+    setState(() => _orderBusy = false);
+
+    _showMessage(result.message);
+    if (result.success) _load();
   }
   Widget _buildGallery(Item item) {
     final images = item.images;
@@ -278,9 +316,26 @@ class _DetailScreenState extends State<DetailScreen> {
                   child: ElevatedButton.icon(
                     onPressed: () => _contactSeller(item),
                     icon: const Icon(Icons.chat_outlined),
-                    label: const Text('Hubungi penjual'),
+                                        label: const Text('Hubungi penjual'),
                   ),
                 ),
+                const SizedBox(height: 8),
+                if (item.status == 'tersedia')
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _orderBusy ? null : () => _requestOrder(item),
+                      icon: const Icon(Icons.shopping_bag_outlined),
+                      label: const Text('Ajukan beli'),
+                    ),
+                  )
+                else
+                  const Center(
+                    child: Text(
+                      'Barang ini sedang dipesan atau sudah terjual',
+                      style: TextStyle(color: Colors.black54),
+                    ),
+                  ),
               ],
             ],
           ),
