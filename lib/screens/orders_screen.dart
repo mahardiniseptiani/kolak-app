@@ -14,7 +14,7 @@ class OrdersScreen extends StatelessWidget {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Pesanan saya'),
+          title: const Text('Transaksi saya'),
           bottom: const TabBar(
             tabs: [
               Tab(text: 'Pembelian'),
@@ -110,35 +110,60 @@ class _OrderListState extends State<_OrderList> {
     }
   }
 
-  Widget _buildActions(Order order) {
-    final buttons = <Widget>[];
+    Widget _buildActions(Order order) {
+    Widget? child;
 
     if (_isSeller && order.status == 'diajukan') {
-      buttons.add(ElevatedButton(
-        onPressed: _busy ? null : () => _act(() => _service.accept(order.id)),
-        child: const Text('Terima'),
-      ));
-      buttons.add(OutlinedButton(
-        onPressed: _busy ? null : () => _act(() => _service.reject(order.id)),
-        child: const Text('Tolak'),
-      ));
+      child = Row(
+        children: [
+          Expanded(
+            child: ElevatedButton(
+              onPressed:
+                  _busy ? null : () => _act(() => _service.accept(order.id)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 44),
+              ),
+              child: const Text('Terima'),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: ElevatedButton(
+              onPressed:
+                  _busy ? null : () => _act(() => _service.reject(order.id)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 44),
+              ),
+              child: const Text('Tolak'),
+            ),
+          ),
+        ],
+      );
     } else if (_isSeller && order.status == 'diproses') {
-      buttons.add(ElevatedButton(
+      child = ElevatedButton(
         onPressed:
             _busy ? null : () => _act(() => _service.complete(order.id)),
         child: const Text('Selesai'),
-      ));
+      );
     } else if (!_isSeller && order.status == 'diajukan') {
-      buttons.add(OutlinedButton(
-        onPressed: _busy ? null : () => _act(() => _service.cancel(order.id)),
-        child: const Text('Batalkan'),
-      ));
+      child = Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton(
+          onPressed:
+              _busy ? null : () => _act(() => _service.cancel(order.id)),
+          child: const Text('Batalkan'),
+        ),
+      );
     }
 
-    if (buttons.isEmpty) return const SizedBox.shrink();
+    if (child == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 10),
-      child: Wrap(spacing: 8, children: buttons),
+      child: child,
     );
   }
 

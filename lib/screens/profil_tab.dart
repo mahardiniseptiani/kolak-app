@@ -209,7 +209,7 @@ class _ProfilTabState extends State<ProfilTab> {
             MaterialPageRoute(builder: (_) => const OrdersScreen()),
           ),
           icon: const Icon(Icons.receipt_long_outlined),
-          label: const Text('Pesanan saya'),
+          label: const Text('Transaksi saya'),
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
