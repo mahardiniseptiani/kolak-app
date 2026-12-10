@@ -143,11 +143,44 @@ class _OrderListState extends State<_OrderList> {
           ),
         ],
       );
-    } else if (_isSeller && order.status == 'diproses') {
-      child = ElevatedButton(
-        onPressed:
-            _busy ? null : () => _act(() => _service.complete(order.id)),
-        child: const Text('Selesai'),
+        } else if (_isSeller && order.status == 'diproses') {
+      child = Row(
+        children: [
+          Expanded(
+            child: ElevatedButton(
+              onPressed:
+                  _busy ? null : () => _act(() => _service.complete(order.id)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 44),
+              ),
+              child: const Text('Selesai'),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: ElevatedButton(
+              onPressed:
+                  _busy ? null : () => _act(() => _service.cancel(order.id)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 44),
+              ),
+              child: const Text('Batalkan'),
+            ),
+          ),
+        ],
+      );
+    } else if (!_isSeller && order.status == 'diproses') {
+      child = Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton(
+          onPressed:
+              _busy ? null : () => _act(() => _service.cancel(order.id)),
+          child: const Text('Batalkan'),
+        ),
       );
     } else if (!_isSeller && order.status == 'diajukan') {
       child = Align(

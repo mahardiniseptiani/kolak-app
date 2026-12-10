@@ -73,5 +73,19 @@ class AuthService {
 
   Future<String?> getToken() => _storage.read(key: _tokenKey);
 
-  Future<void> logout() => _storage.delete(key: _tokenKey);
+    Future<void> logout() async {
+    try {
+      final token = await getToken();
+      if (token != null) {
+        await http.post(
+          Uri.parse('${ApiConfig.baseUrl}/logout'),
+          headers: {..._headers, 'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 10));
+      }
+    } catch (_) {
+      // Server tidak terjangkau: tetap lanjut hapus token lokal.
+    } finally {
+      await _storage.delete(key: _tokenKey);
+    }
+  }
 }
